@@ -1,0 +1,962 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhilaYouth — Mental Health Check-In</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-50: #EFF6FF;
+    --blue-100: #DBEAFE;
+    --blue-200: #BFDBFE;
+    --blue-400: #60A5FA;
+    --blue-500: #3B82F6;
+    --blue-600: #2563EB;
+    --purple-50: #F5F3FF;
+    --purple-100: #EDE9FE;
+    --purple-200: #DDD6FE;
+    --purple-400: #A78BFA;
+    --purple-500: #8B5CF6;
+    --purple-600: #7C3AED;
+    --text-dark: #1E1B4B;
+    --text-mid: #4C4A7A;
+    --text-soft: #7C7AAA;
+    --white: #FFFFFF;
+    --bg: #F8F9FF;
+    --border: rgba(139,92,246,0.15);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --shadow: 0 4px 32px rgba(59,130,246,0.10);
+    --shadow-card: 0 2px 16px rgba(139,92,246,0.10);
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* ─── PAGES ─── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; animation: fadeUp .5s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* ─── NAV ─── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; color: var(--purple-600);
+  }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue-400), var(--purple-500));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 18px; height: 18px; fill: white; }
+  .nav-links { display: flex; align-items: center; gap: 2rem; }
+  .nav-link {
+    font-size: 14px; color: var(--text-mid);
+    background: none; border: none; cursor: pointer;
+    font-family: inherit; font-weight: 400;
+    transition: color .2s;
+  }
+  .nav-link:hover { color: var(--purple-600); }
+  .btn-nav {
+    background: linear-gradient(135deg, var(--blue-500), var(--purple-500));
+    color: white; border: none; padding: 10px 24px;
+    border-radius: 50px; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: inherit; transition: opacity .2s, transform .15s;
+  }
+  .btn-nav:hover { opacity: .9; transform: translateY(-1px); }
+  .nav-back {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-mid); padding: 8px 18px;
+    border-radius: 50px; font-size: 13px; cursor: pointer;
+    font-family: inherit; transition: all .2s;
+  }
+  .nav-back:hover { background: var(--purple-50); color: var(--purple-600); }
+ 
+  /* ─── DECORATIVE BLOBS ─── */
+  .blob-wrap {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  }
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: .45;
+  }
+  .blob-1 { width: 500px; height: 500px; background: var(--blue-200); top: -150px; right: -100px; }
+  .blob-2 { width: 400px; height: 400px; background: var(--purple-200); bottom: -100px; left: -80px; }
+  .blob-3 { width: 300px; height: 300px; background: var(--blue-100); top: 50%; left: 40%; }
+ 
+  /* ─── HERO ─── */
+  .hero-section {
+    position: relative;
+    padding: 7rem 3rem 5rem;
+    text-align: center;
+    background: var(--white);
+    overflow: hidden;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(to right, var(--blue-50), var(--purple-50));
+    border: 1px solid var(--border);
+    color: var(--purple-600); font-size: 12px; font-weight: 500;
+    padding: 6px 18px; border-radius: 50px; margin-bottom: 2rem;
+    letter-spacing: .03em;
+  }
+  .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--blue-500);
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform: scale(1); }
+    50%      { opacity:.4; transform: scale(1.3); }
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.1; font-weight: 400;
+    color: var(--text-dark);
+    max-width: 700px; margin: 0 auto 1.5rem;
+  }
+  .hero h1 .accent {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--blue-500), var(--purple-500));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 17px; color: var(--text-mid); line-height: 1.75;
+    max-width: 500px; margin: 0 auto 3rem; font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue-500), var(--purple-600));
+    color: white; border: none; padding: 16px 40px;
+    border-radius: 50px; font-size: 16px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+    box-shadow: 0 8px 32px rgba(139,92,246,.35);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(139,92,246,.45); }
+  .btn-secondary {
+    background: white; color: var(--purple-600);
+    border: 1.5px solid var(--purple-200); padding: 16px 32px;
+    border-radius: 50px; font-size: 16px; cursor: pointer;
+    font-family: inherit; transition: all .2s;
+  }
+  .btn-secondary:hover { background: var(--purple-50); border-color: var(--purple-400); }
+ 
+  /* ─── HERO FOUNDER STORY ─── */
+  .hero-founder-story {
+    max-width: 640px;
+    margin: 0 auto 2.5rem;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 2.25rem;
+    text-align: left;
+    box-shadow: 0 4px 24px rgba(139,92,246,0.08);
+    backdrop-filter: blur(8px);
+  }
+  .hero-founder-story p {
+    font-size: 15px;
+    color: var(--text-mid);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+    font-weight: 300;
+  }
+  .hero-founder-story p:last-child { margin-bottom: 0; }
+  .hero-founder-story strong { color: var(--purple-600); font-weight: 500; }
+  .hero-closing {
+    font-style: italic;
+    color: var(--blue-600) !important;
+    font-weight: 400 !important;
+    font-size: 16px !important;
+    border-left: 3px solid var(--purple-400);
+    padding-left: 1rem;
+  }
+
+  /* ─── HERO CARDS FLOAT ─── */
+  .hero-floaters {
+    display: flex; justify-content: center; gap: 1rem;
+    flex-wrap: wrap; margin-top: 4rem;
+  }
+  .floater {
+    background: white; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem 1.5rem;
+    text-align: center; min-width: 140px;
+    box-shadow: var(--shadow-card);
+    animation: float 4s ease-in-out infinite;
+  }
+  .floater:nth-child(2) { animation-delay: .6s; }
+  .floater:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  .floater-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+  }
+  .floater-num.blue  { color: var(--blue-500); }
+  .floater-num.purple{ color: var(--purple-500); }
+  .floater-num.mixed {
+    background: linear-gradient(135deg, var(--blue-500), var(--purple-500));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .floater-label { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+ 
+  /* ─── SECTION BASE ─── */
+  .section { padding: 5rem 3rem; }
+  .section-inner { max-width: 960px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block; font-size: 11px; font-weight: 500;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--purple-600); background: var(--purple-50);
+    padding: 4px 14px; border-radius: 50px; margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 4vw, 40px); font-weight: 400;
+    color: var(--text-dark); margin-bottom: .75rem;
+  }
+  .section-body {
+    font-size: 15px; color: var(--text-mid); line-height: 1.75;
+    margin-bottom: 3rem; font-weight: 300; max-width: 520px;
+  }
+ 
+  /* ─── HOW IT WORKS ─── */
+  .how-section { background: var(--bg); }
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+    gap: 1.5rem;
+  }
+  .step-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem;
+    box-shadow: var(--shadow-card);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .step-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .step-badge {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; margin-bottom: 1.25rem;
+  }
+  .badge-blue   { background: var(--blue-100); color: var(--blue-600); }
+  .badge-purple { background: var(--purple-100); color: var(--purple-600); }
+  .badge-mix    { background: linear-gradient(135deg, var(--blue-100), var(--purple-100)); color: var(--purple-600); }
+  .step-h { font-size: 16px; font-weight: 500; margin-bottom: .5rem; }
+  .step-p { font-size: 13px; color: var(--text-soft); line-height: 1.7; }
+ 
+  /* ─── FEATURE BAND ─── */
+  .feature-band {
+    background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 50%, #EDE9FE 100%);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 1.25rem;
+  }
+  .feat-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.75rem;
+    box-shadow: var(--shadow-card);
+  }
+  .feat-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 1rem;
+  }
+  .fi-blue   { background: var(--blue-100); }
+  .fi-purple { background: var(--purple-100); }
+  .feat-h { font-size: 15px; font-weight: 500; margin-bottom: 6px; color: var(--text-dark); }
+  .feat-p { font-size: 13px; color: var(--text-soft); line-height: 1.65; }
+ 
+  /* ─── TESTIMONIALS ─── */
+  .testi-section { background: white; }
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+    gap: 1.25rem;
+  }
+  .testi-card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.75rem; background: var(--bg);
+    transition: border-color .2s;
+  }
+  .testi-card:hover { border-color: var(--purple-300, var(--purple-200)); }
+  .stars { color: var(--blue-400); font-size: 14px; margin-bottom: 1rem; }
+  .testi-q { font-size: 14px; color: var(--text-mid); line-height: 1.75; font-style: italic; margin-bottom: 1.25rem; }
+  .testi-author { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+  }
+  .av-b { background: var(--blue-100); color: var(--blue-600); }
+  .av-p { background: var(--purple-100); color: var(--purple-600); }
+  .av-m { background: linear-gradient(135deg, var(--blue-100), var(--purple-100)); color: var(--purple-600); }
+  .author-name { font-size: 13px; font-weight: 500; }
+  .author-role { font-size: 11px; color: var(--text-soft); }
+ 
+  /* ─── CTA BAND ─── */
+  .cta-band {
+    background: linear-gradient(135deg, var(--blue-600), var(--purple-600));
+    padding: 5rem 3rem; text-align: center;
+  }
+  .cta-band h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px,4vw,42px); font-weight: 400;
+    color: white; margin-bottom: 1rem; max-width: 520px; margin-left: auto; margin-right: auto;
+  }
+  .cta-band p { font-size: 15px; color: rgba(255,255,255,.8); margin-bottom: 2.5rem; font-weight: 300; }
+  .btn-white {
+    background: white;
+    color: var(--purple-600); border: none;
+    padding: 16px 44px; border-radius: 50px;
+    font-size: 16px; font-weight: 500; cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+ 
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--text-dark); padding: 2.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo { color: white; font-family: 'DM Serif Display', serif; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .f-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-400); }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,.4); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: 12px; color: rgba(255,255,255,.5); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--blue-200); }
+ 
+  /* ─── CHECK-IN PAGE ─── */
+  .checkin-page { background: var(--bg); }
+  .checkin-hero {
+    background: linear-gradient(to bottom, white, var(--bg));
+    padding: 3rem 3rem 0; text-align: center;
+  }
+  .checkin-hero h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px; font-weight: 400; margin-bottom: .5rem; color: var(--text-dark);
+  }
+  .checkin-hero p { font-size: 14px; color: var(--text-soft); margin-bottom: 2rem; }
+ 
+  .checkin-card {
+    max-width: 600px; margin: 0 auto;
+    background: white; border: 1px solid var(--border);
+    border-radius: 24px; padding: 2.5rem;
+    box-shadow: var(--shadow);
+  }
+ 
+  .progress-wrap { margin-bottom: 2.5rem; }
+  .progress-top {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--text-soft); margin-bottom: 10px;
+  }
+  .progress-track {
+    height: 5px; background: var(--blue-100);
+    border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--blue-400), var(--purple-500));
+    border-radius: 10px; transition: width .5s ease;
+  }
+ 
+  .q-eyebrow { font-size: 11px; font-weight: 500; color: var(--blue-500); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem; }
+  .q-title { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; margin-bottom: .4rem; color: var(--text-dark); }
+  .q-hint { font-size: 13px; color: var(--text-soft); margin-bottom: 2rem; line-height: 1.6; }
+ 
+  .mood-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 2rem; }
+  .mood-card {
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 1.5rem .75rem; text-align: center; cursor: pointer;
+    background: white; transition: all .22s;
+  }
+  .mood-card:hover { border-color: var(--blue-400); background: var(--blue-50); transform: translateY(-2px); }
+  .mood-card.selected {
+    border-color: var(--purple-500); background: var(--purple-50);
+    box-shadow: 0 0 0 3px rgba(139,92,246,.15);
+  }
+  .mood-face { font-size: 40px; display: block; margin-bottom: 10px; }
+  .mood-word { font-size: 13px; font-weight: 500; color: var(--text-mid); }
+  .mood-card.selected .mood-word { color: var(--purple-600); }
+ 
+  .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 2rem; }
+  .topic-btn {
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    padding: 1.1rem 1rem; text-align: left;
+    cursor: pointer; font-family: inherit;
+    background: white; transition: all .22s;
+  }
+  .topic-btn:hover { border-color: var(--blue-400); background: var(--blue-50); }
+  .topic-btn.selected {
+    border-color: var(--purple-500); background: var(--purple-50);
+    box-shadow: 0 0 0 3px rgba(139,92,246,.15);
+  }
+  .topic-icon-wrap { font-size: 20px; margin-bottom: 6px; display: block; }
+  .topic-name { font-size: 14px; font-weight: 500; color: var(--text-dark); display: block; }
+  .topic-sub  { font-size: 11px; color: var(--text-soft); display: block; margin-top: 2px; }
+  .topic-btn.selected .topic-name { color: var(--purple-600); }
+ 
+  .btn-submit {
+    width: 100%;
+    background: linear-gradient(135deg, var(--blue-500), var(--purple-600));
+    color: white; border: none;
+    padding: 15px; border-radius: 50px;
+    font-size: 15px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+    box-shadow: 0 6px 24px rgba(139,92,246,.3);
+    transition: all .25s;
+    opacity: .35; pointer-events: none;
+  }
+  .btn-submit.enabled {
+    opacity: 1; pointer-events: all;
+  }
+  .btn-submit.enabled:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(139,92,246,.4); }
+ 
+  /* ─── RESULT PAGE ─── */
+  .result-page { background: var(--bg); }
+  .result-wrap { max-width: 600px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+ 
+  .result-banner {
+    border-radius: 24px; padding: 2.5rem;
+    text-align: center; margin-bottom: 1.5rem; position: relative; overflow: hidden;
+  }
+  .rb-good     { background: linear-gradient(135deg, #EFF6FF, #EDE9FE); border: 1px solid var(--blue-200); }
+  .rb-okay     { background: linear-gradient(135deg, #EFF6FF, #EDE9FE); border: 1px solid var(--purple-200); }
+  .rb-struggle { background: linear-gradient(135deg, #EDE9FE, #EFF6FF); border: 1px solid var(--purple-200); }
+ 
+  .result-face { font-size: 56px; display: block; margin-bottom: 1rem; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 24px; font-weight: 400; margin-bottom: .5rem; color: var(--text-dark); }
+  .result-msg   { font-size: 14px; color: var(--text-mid); line-height: 1.8; font-weight: 300; }
+ 
+  .sug-block { margin-bottom: 1.5rem; }
+  .sug-head {
+    font-size: 11px; font-weight: 500; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-soft); margin-bottom: .85rem;
+  }
+  .sug-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid rgba(139,92,246,.08); }
+  .sug-item:last-child { border-bottom: none; }
+  .sug-icon {
+    width: 42px; height: 42px; flex-shrink: 0;
+    border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .si-blue   { background: var(--blue-100); }
+  .si-purple { background: var(--purple-100); }
+  .sug-text strong { display: block; font-size: 14px; font-weight: 500; margin-bottom: 3px; color: var(--text-dark); }
+  .sug-text span   { font-size: 13px; color: var(--text-soft); line-height: 1.6; }
+ 
+  .help-panel {
+    background: white; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+  .help-panel-title { font-size: 15px; font-weight: 500; margin-bottom: 1rem; color: var(--text-dark); }
+  .help-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 8px;
+    cursor: pointer; background: var(--bg); transition: all .2s;
+    text-decoration: none;
+  }
+  .help-item:last-child { margin-bottom: 0; }
+  .help-item:hover { background: var(--purple-50); border-color: var(--purple-300, var(--purple-200)); }
+  .help-item-l strong { display: block; font-size: 13px; font-weight: 500; color: var(--text-dark); }
+  .help-item-l span   { font-size: 11px; color: var(--text-soft); }
+  .help-arrow { font-size: 14px; color: var(--purple-400); }
+ 
+  .btn-restart {
+    width: 100%; background: white;
+    border: 1.5px solid var(--purple-200); color: var(--purple-600);
+    padding: 13px; border-radius: 50px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: inherit; transition: all .2s; margin-bottom: 10px;
+  }
+  .btn-restart:hover { background: var(--purple-50); }
+  .btn-home {
+    width: 100%; background: none; border: 1px solid var(--border);
+    color: var(--text-soft); padding: 12px;
+    border-radius: 50px; font-size: 13px; cursor: pointer;
+    font-family: inherit; transition: all .2s;
+  }
+  .btn-home:hover { background: var(--bg); color: var(--text-mid); }
+ 
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links .nav-link { display: none; }
+    .hero-section { padding: 4rem 1.25rem 3rem; }
+    .section { padding: 3.5rem 1.25rem; }
+    .checkin-card { padding: 1.5rem; margin: 0 1rem; border-radius: 20px; }
+    .result-wrap { padding: 1.5rem 1rem; }
+    footer { padding: 2rem 1.25rem; flex-direction: column; align-items: flex-start; }
+    .cta-band { padding: 4rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- ═══════════════════════ LANDING PAGE ═══════════════════════ -->
+<div class="page active" id="pg-landing">
+  <nav>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      PhilaYouth
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">How it works</button>
+      <button class="nav-link" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Features</button>
+      <button class="nav-link" onclick="document.getElementById('voices').scrollIntoView({behavior:'smooth'})">Stories</button>
+      <button class="btn-nav" onclick="go('pg-checkin')">Start check-in</button>
+    </div>
+  </nav>
+ 
+  <!-- HERO -->
+  <section class="hero-section">
+    <div class="blob-wrap">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-pill"><span class="pulse-dot"></span> A safe space for young people</div>
+      <h1 class="hero">Your Mind <span class="accent">Matters.</span><br>Your Story <span class="accent">Matters.</span></h1>
+      <p class="hero-sub">A safe space for young people to understand, express, and take control of their mental health.</p>
+
+      <div class="hero-founder-story">
+        <p>My name is Nokuphila Felicia Nkomonde, an educator who has personally faced the challenges of mental health. Throughout my years of teaching and studying, I began to notice something deeper many young people are silently struggling, often from a very early age.</p>
+        <p>While caring for learners in the classroom, I observed behavioral challenges that were closely linked to underlying mental health issues. These weren't just moments of distraction or discipline they were signs of something more, often overlooked and misunderstood.</p>
+        <p>That realization led to the creation of philayouth.</p>
+        <p>This platform is built to raise awareness, provide guidance, and create a supportive community where young people feel seen, heard, and empowered. While our focus is on the youth, this is a space for anyone seeking understanding, healing, and growth.</p>
+        <p class="hero-closing">You are not alone and you don't have to navigate this journey by yourself.</p>
+      </div>
+
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="go('pg-checkin')">Start my check-in</button>
+        <button class="btn-secondary" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">See how it works</button>
+      </div>
+      <div class="hero-floaters">
+        <div class="floater">
+          <div class="floater-num blue">12+</div>
+          <div class="floater-label">check-ins completed</div>
+        </div>
+        <div class="floater">
+          <div class="floater-num mixed">94%</div>
+          <div class="floater-label">felt more supported</div>
+        </div>
+        <div class="floater">
+          <div class="floater-num purple">2 min</div>
+          <div class="floater-label">average time</div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- HOW IT WORKS -->
+  <section class="section how-section" id="how-it-works">
+    <div class="section-inner">
+      <span class="section-tag">How it works</span>
+      <h2 class="section-title">Three steps to feeling heard</h2>
+      <p class="section-body">No sign-up. No judgment. A gentle process that meets you exactly where you are.</p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-badge badge-blue">01</div>
+          <div class="step-h">Tell us how you feel</div>
+          <p class="step-p">Choose from three simple moods — good, okay, or struggling. No right or wrong answers here, only honesty.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-badge badge-purple">02</div>
+          <div class="step-h">Share what's on your mind</div>
+          <p class="step-p">Pick the area that's affecting you most — whether that's work pressure, anxiety, stress, or something personal.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-badge badge-mix">03</div>
+          <div class="step-h">Receive your results</div>
+          <p class="step-p">Get an empathetic, personalised message, tailored suggestions, and support resources built for your moment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- FEATURES -->
+  <section class="section feature-band" id="features">
+    <div class="section-inner">
+      <span class="section-tag">Why PhilaYouth</span>
+      <h2 class="section-title">Built around you, not a system</h2>
+      <p class="section-body">Everything about this platform is designed to lower every barrier to getting support.</p>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon fi-blue">🔒</div>
+          <div class="feat-h">Completely anonymous</div>
+          <p class="feat-p">No accounts. No tracking. Your answers live only on your device and are never stored.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon fi-purple">⚡</div>
+          <div class="feat-h">Instant feedback</div>
+          <p class="feat-p">No waiting rooms. You receive personalised, empathetic feedback the moment you hit submit.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon fi-blue">🌙</div>
+          <div class="feat-h">Always available</div>
+          <p class="feat-p">Day or night, weekday or weekend — support is always one tap away, no appointment needed.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon fi-purple">💙</div>
+          <div class="feat-h">Clinically inspired</div>
+          <p class="feat-p">Suggestions are grounded in evidence-based mental wellness practices and thoughtfully written.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- TESTIMONIALS -->
+  <section class="section testi-section" id="voices">
+    <div class="section-inner">
+      <span class="section-tag">Voices</span>
+      <h2 class="section-title">What people are saying</h2>
+      <p class="section-body">Real experiences from people who've used PhilaYouth as a moment of calm in their day.</p>
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p class="testi-q">"I was sceptical at first, but taking two minutes to check in actually shifted my whole afternoon. Simple and genuinely powerful."</p>
+          <div class="testi-author">
+            <div class="avatar av-b">NK</div>
+            <div><div class="author-name">Nomsa K.</div><div class="author-role">Teacher, Johannesburg</div></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p class="testi-q">"The breathing suggestion helped me calm down during a stressful meeting. I've come back three times this week. It just works."</p>
+          <div class="testi-author">
+            <div class="avatar av-p">LM</div>
+            <div><div class="author-name">Lethabo M.</div><div class="author-role">Marketing manager</div></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p class="testi-q">"Knowing there's a helpline right there made me feel like someone had my back. Even just seeing it helped more than I expected."</p>
+          <div class="testi-author">
+            <div class="avatar av-m">SR</div>
+            <div><div class="author-name">Siya R.</div><div class="author-role">University student</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- CTA -->
+  <section class="cta-band">
+    <h2>Your mental health check-in is waiting</h2>
+    <p>It takes two minutes and could genuinely change your whole day.</p>
+    <button class="btn-white" onclick="go('pg-checkin')">Start my check-in — it's free</button>
+  </section>
+ 
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo"><span class="f-dot"></span> PhilaYouth</div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 PhilaYouth. An independent mental health initiative.</div>
+  </footer>
+</div><!-- /landing -->
+ 
+ 
+<!-- ═══════════════════════ CHECK-IN PAGE ═══════════════════════ -->
+<div class="page checkin-page" id="pg-checkin">
+  <nav>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      PhilaYouth
+    </div>
+    <button class="nav-back" onclick="go('pg-landing')">← Back to home</button>
+  </nav>
+ 
+  <div style="padding: 3rem 1.5rem 4rem; background: var(--bg);">
+    <div style="text-align:center; margin-bottom: 2rem;">
+      <span class="section-tag">Mental health check-in</span>
+      <h2 style="font-family:'DM Serif Display',serif; font-size:28px; font-weight:400; color:var(--text-dark); margin-top:.5rem;">How are you doing right now?</h2>
+      <p style="font-size:14px; color:var(--text-soft); margin-top:.4rem;">Honest answers unlock the most helpful results.</p>
+    </div>
+ 
+    <div class="checkin-card">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="step-label">Step 1 of 2</span>
+          <span id="step-pct" style="color:var(--purple-500); font-weight:500;">50%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="pbar" style="width:50%"></div>
+        </div>
+      </div>
+ 
+      <!-- Q1 -->
+      <div id="q1">
+        <p class="q-eyebrow">Mood</p>
+        <h3 class="q-title">How are you feeling today?</h3>
+        <p class="q-hint">Pick whichever feels most true right now. No wrong answers.</p>
+        <div class="mood-row">
+          <div class="mood-card" id="mc-good" onclick="pickMood('good')">
+            <span class="mood-face">😄</span>
+            <span class="mood-word">Good</span>
+          </div>
+          <div class="mood-card" id="mc-okay" onclick="pickMood('okay')">
+            <span class="mood-face">😐</span>
+            <span class="mood-word">Okay</span>
+          </div>
+          <div class="mood-card" id="mc-struggling" onclick="pickMood('struggling')">
+            <span class="mood-face">😔</span>
+            <span class="mood-word">Struggling</span>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- Q2 -->
+      <div id="q2" style="display:none; opacity:0; transition:opacity .3s;">
+        <p class="q-eyebrow">Focus area</p>
+        <h3 class="q-title">What's affecting you most?</h3>
+        <p class="q-hint">Choose the area weighing on you most right now — then we'll personalise your results.</p>
+        <div class="topic-grid">
+          <button class="topic-btn" id="tb-stress" onclick="pickTopic('stress')">
+            <span class="topic-icon-wrap">⚡</span>
+            <span class="topic-name">Stress</span>
+            <span class="topic-sub">Feeling overwhelmed or under pressure</span>
+          </button>
+          <button class="topic-btn" id="tb-anxiety" onclick="pickTopic('anxiety')">
+            <span class="topic-icon-wrap">💭</span>
+            <span class="topic-name">Anxiety</span>
+            <span class="topic-sub">Worry, fear, or restlessness</span>
+          </button>
+          <button class="topic-btn" id="tb-work" onclick="pickTopic('work')">
+            <span class="topic-icon-wrap">💼</span>
+            <span class="topic-name">Work</span>
+            <span class="topic-sub">Deadlines, pressure, or burnout</span>
+          </button>
+          <button class="topic-btn" id="tb-personal" onclick="pickTopic('personal')">
+            <span class="topic-icon-wrap">🤝</span>
+            <span class="topic-name">Personal</span>
+            <span class="topic-sub">Relationships, family, or self</span>
+          </button>
+        </div>
+        <button class="btn-submit" id="btn-sub" onclick="showResult()">See my personalised results →</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /checkin -->
+ 
+ 
+<!-- ═══════════════════════ RESULT PAGE ═══════════════════════ -->
+<div class="page result-page" id="pg-result">
+  <nav>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      PhilaYouth
+    </div>
+    <button class="nav-back" onclick="go('pg-landing')">← Home</button>
+  </nav>
+  <div class="result-wrap" id="result-content"></div>
+</div><!-- /result -->
+ 
+ 
+<script>
+  /* ── STATE ── */
+  let mood = null, topic = null, q2open = false;
+ 
+  /* ── NAVIGATION ── */
+  function go(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const pg = document.getElementById(id);
+    pg.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+ 
+  /* ── RESET FORM ── */
+  function resetForm() {
+    mood = null; topic = null; q2open = false;
+    ['good','okay','struggling'].forEach(m => document.getElementById('mc-'+m).classList.remove('selected'));
+    ['stress','anxiety','work','personal'].forEach(t => document.getElementById('tb-'+t).classList.remove('selected'));
+    const q1 = document.getElementById('q1');
+    const q2 = document.getElementById('q2');
+    q1.style.display = 'block'; q1.style.opacity = '1';
+    q2.style.display = 'none'; q2.style.opacity = '0';
+    document.getElementById('btn-sub').classList.remove('enabled');
+    document.getElementById('pbar').style.width = '50%';
+    document.getElementById('step-label').textContent = 'Step 1 of 2';
+    document.getElementById('step-pct').textContent = '50%';
+  }
+ 
+  /* ── MOOD SELECTION ── */
+  function pickMood(m) {
+    mood = m;
+    ['good','okay','struggling'].forEach(x => document.getElementById('mc-'+x).classList.remove('selected'));
+    document.getElementById('mc-'+m).classList.add('selected');
+ 
+    if (!q2open) {
+      setTimeout(() => {
+        const q1 = document.getElementById('q1');
+        q1.style.transition = 'opacity .25s';
+        q1.style.opacity = '0';
+        setTimeout(() => {
+          q1.style.display = 'none';
+          const q2 = document.getElementById('q2');
+          q2.style.display = 'block';
+          setTimeout(() => { q2.style.opacity = '1'; }, 20);
+          document.getElementById('pbar').style.width = '100%';
+          document.getElementById('step-label').textContent = 'Step 2 of 2';
+          document.getElementById('step-pct').textContent = '100%';
+          q2open = true;
+        }, 260);
+      }, 400);
+    }
+  }
+ 
+  /* ── TOPIC SELECTION ── */
+  function pickTopic(t) {
+    topic = t;
+    ['stress','anxiety','work','personal'].forEach(x => document.getElementById('tb-'+x).classList.remove('selected'));
+    document.getElementById('tb-'+t).classList.add('selected');
+    document.getElementById('btn-sub').classList.add('enabled');
+  }
+ 
+  /* ── RESULT DATA ── */
+  const RESULTS = {
+    good: {
+      banner: 'rb-good',
+      face: '😄',
+      title: "You're doing great — keep that energy!",
+      msg: "It's wonderful to hear you're feeling good today. Maintaining your mental wellbeing when things are going well is just as valuable as seeking help when they're not. Consistency is your superpower.",
+      sugs: [
+        { ic: '🌿', cls: 'si-blue',   h: 'Maintain your routine',   d: 'Consistency is the quiet superpower behind lasting good mental health.' },
+        { ic: '🙏', cls: 'si-purple', h: 'Practise gratitude',       d: 'Spend five minutes writing down three things that went well today.' },
+        { ic: '🏃', cls: 'si-blue',   h: 'Keep moving',              d: 'Physical activity locks in the mood boost you already have right now.' },
+      ]
+    },
+    okay: {
+      banner: 'rb-okay',
+      face: '😐',
+      title: "Thanks for checking in with yourself",
+      msg: "Feeling okay is completely valid — life has its natural rhythm. A few small, intentional habits can help you stay grounded when things feel a little flat or uncertain.",
+      sugs: [
+        { ic: '🌬️', cls: 'si-blue',   h: 'Try box breathing',       d: 'Inhale 4 counts, hold 4, exhale 4. Repeat 3 times to reset.' },
+        { ic: '📵', cls: 'si-purple', h: 'Take a screen break',      d: '20 minutes offline can meaningfully reset your mental energy.' },
+        { ic: '💬', cls: 'si-blue',   h: 'Reach out to someone',     d: 'A quick, honest call with a trusted person can shift your whole day.' },
+        { ic: '🛏️', cls: 'si-purple', h: 'Protect your sleep',       d: '7–8 hours of good sleep stabilises mood more than most things.' },
+      ]
+    },
+    struggling: {
+      banner: 'rb-struggle',
+      face: '😔',
+      title: "You're not alone — it's okay to ask for help",
+      msg: "Struggling is a real, deeply human experience. What you're feeling is valid and it matters. Below are gentle steps you can take right now, and real people you can reach out to today.",
+      sugs: [
+        { ic: '🤲', cls: 'si-blue',   h: 'Tell someone how you feel', d: "You don't have to carry this alone. One honest conversation can help enormously." },
+        { ic: '🌬️', cls: 'si-purple', h: 'Slow your nervous system',  d: 'Try 4-7-8 breathing: inhale 4, hold 7, exhale 8 counts slowly.' },
+        { ic: '🚶', cls: 'si-blue',   h: 'Step outside',              d: 'Even 10 minutes of fresh air and natural light can ease overwhelm.' },
+        { ic: '📋', cls: 'si-purple', h: 'Speak to a professional',   d: 'A counsellor or therapist can offer real, lasting support tailored to you.' },
+      ]
+    }
+  };
+ 
+  /* ── RENDER RESULT ── */
+  function showResult() {
+    if (!mood || !topic) return;
+    const d = RESULTS[mood];
+    const sugsHtml = d.sugs.map(s => `
+      <div class="sug-item">
+        <div class="sug-icon ${s.cls}">${s.ic}</div>
+        <div class="sug-text">
+          <strong>${s.h}</strong>
+          <span>${s.d}</span>
+        </div>
+      </div>`).join('');
+ 
+    document.getElementById('result-content').innerHTML = `
+      <div class="result-banner ${d.banner}">
+        <span class="result-face">${d.face}</span>
+        <h2 class="result-title">${d.title}</h2>
+        <p class="result-msg">${d.msg}</p>
+      </div>
+ 
+      <div class="sug-block">
+        <p class="sug-head">Personalised suggestions for you</p>
+        ${sugsHtml}
+      </div>
+ 
+      <div class="help-panel">
+        <p class="help-panel-title">Get support</p>
+        <div class="help-item">
+          <div class="help-item-l">
+            <strong>Crisis helpline — 0800 456 789</strong>
+            <span>Free · Available 24/7 · Completely confidential</span>
+          </div>
+          <span class="help-arrow">↗</span>
+        </div>
+        <div class="help-item">
+          <div class="help-item-l">
+            <strong>Get professional help - 011 975 2951</strong>
+            <span>Connect with a trained mental health professional</span>
+          </div>
+          <span class="help-arrow">↗</span>
+        </div>
+        <div class="help-item">
+          <div class="help-item-l">
+            <strong>Self-care resource library</strong>
+            <span>Guides, tools, and practices for your mental wellness</span>
+          </div>
+          <span class="help-arrow">↗</span>
+        </div>
+      </div>
+ 
+      <button class="btn-restart" onclick="resetAndCheckin()">Do another check-in</button>
+      <button class="btn-home" onclick="go('pg-landing')">← Back to home</button>
+      <div style="height:2rem"></div>
+    `;
+ 
+    go('pg-result');
+  }
+ 
+  function resetAndCheckin() {
+    resetForm();
+    go('pg-checkin');
+  }
+</script>
+</body>
+</html>
+ 
